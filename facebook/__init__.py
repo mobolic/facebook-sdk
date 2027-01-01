@@ -168,7 +168,7 @@ class GraphAPI(object):
             if not next:
                 return
             args = parse_qs(urlparse(next).query)
-            del args["access_token"]
+            args.pop("access_token", None)
 
     def put_object(self, parent_object, connection_name, **data):
         """Writes the given object to the graph, connected to the given parent.
@@ -242,8 +242,9 @@ class GraphAPI(object):
                 timeout=self.timeout,
                 proxies=self.proxies,
             )
+            response.raise_for_status()
         except requests.HTTPError as e:
-            response = json.loads(e.read())
+            response = e.response.json()
             raise GraphAPIError(response)
 
         try:
